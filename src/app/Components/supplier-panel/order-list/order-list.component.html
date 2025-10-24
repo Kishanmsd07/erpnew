@@ -1,0 +1,54 @@
+<div class="order-list-container">
+  <h2>Purchase Orders</h2>
+
+  <div *ngIf="orders.length > 0" class="order-table-wrapper">
+    <table class="order-table">
+      <thead>
+        <tr>
+          <th>Supplier</th>
+          <th>Reference</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td>{{ getSupplierName(order.supplierId) }}</td>
+          <td>{{ order.reference || '-' }}</td>
+          <td>{{ order.date | date:'short' }}</td>
+          <td>
+            <ul>
+              <li *ngFor="let item of order.items">
+                {{ item.productName }} ({{ item.productType }}) -
+                {{ item.quantity }} {{ item.unitType }} = {{ item.quantity * item.pricePerUnit }}
+              </li>
+            </ul>
+          </td>
+          <td>{{ getOrderTotal(order) }}</td>
+          <td>{{ order.status }}</td>
+          <td class="action-buttons">
+            <button class="pdf-btn" (click)="generatePDF(order)">PDF</button>
+            <button 
+              class="accept-btn" 
+              [disabled]="order.status !== 'PENDING'" 
+              (click)="respondToOrder(order, 'accept')">
+              Accept
+            </button>
+            <button 
+              class="reject-btn" 
+              [disabled]="order.status !== 'PENDING'" 
+              (click)="respondToOrder(order, 'reject')">
+              Reject
+            </button>
+            <!-- Delete removed, backend doesn't support it -->
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p *ngIf="orders.length === 0" class="no-orders">No purchase orders found.</p>
+</div>
